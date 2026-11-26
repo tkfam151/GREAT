@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const LIST = 'blockhaven-worlds', SETTINGS = 'blockhaven-settings', LEGACY = 'blockhaven-save-v1';
-  const DEFAULT_SETTINGS = { rd: 6, sens: 1, fov: 75 };
+  // Phones and tablets get a shorter render distance by default so the game stays smooth.
+  const COARSE = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const DEFAULT_SETTINGS = { rd: COARSE ? 4 : 6, sens: 1, fov: 75 };
 
   function read(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }

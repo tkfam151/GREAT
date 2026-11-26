@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Blockhaven</title>
 <link rel="icon" href="icon.png">
 <style>
@@ -18,7 +20,9 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #8ec5ff; color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none;
+    -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  body.touch canvas#view { touch-action: none; }
   canvas#view { display: block; width: 100vw; height: 100vh; }
   .hidden { display: none !important; }
   #crosshair { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%);
@@ -28,7 +32,7 @@
   #crosshair::after { top: 10px; left: 0; height: 2px; width: 22px; }
   #info { position: fixed; left: 10px; top: 8px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
     text-shadow: 0 1px 2px #000; white-space: pre; pointer-events: none; }
-  #hud-bottom { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-direction: column;
+  #hud-bottom { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column;
     align-items: stretch; gap: 6px; pointer-events: none; }
   #stats { display: flex; justify-content: space-between; align-items: flex-end; min-height: 18px; padding: 0 2px; }
   #stats .row { display: flex; gap: 1px; }
@@ -45,7 +49,8 @@
     font-size: 12px; text-shadow: 0 2px 0 #000; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   #water { position: fixed; inset: 0; background: rgba(30, 70, 160, 0.38); pointer-events: none; display: none; }
   #hurt { position: fixed; inset: 0; background: rgba(200, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity .35s; }
-  .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(8, 12, 20, 0.5); padding: 16px; overflow: auto; }
+  .overlay { position: fixed; inset: 0; display: flex; background: rgba(8, 12, 20, 0.5); padding: 16px; overflow: auto; }
+  .overlay > .card { margin: auto; }
   .card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; padding: 24px 26px;
     max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
   h1, h2 { font-family: "Pixel", monospace; margin: 0 0 8px; letter-spacing: 1px; }
@@ -85,9 +90,42 @@
   #cursor-item .count { position: absolute; right: -4px; bottom: -4px; font: 700 13px system-ui; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; }
   #death { background: rgba(110, 10, 10, 0.55); }
   #death h1 { color: #ffb4b0; text-shadow: 3px 3px 0 #4a0d0b; }
-  @media (max-width: 600px) {
+  /* touch controls */
+  #touch { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  #touch .tb, #stick { pointer-events: auto; touch-action: none; }
+  #stick { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+    width: 132px; height: 132px; border-radius: 50%; background: rgba(0,0,0,0.22); border: 2px solid rgba(255,255,255,0.28); }
+  #knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+    background: rgba(255,255,255,0.4); border: 2px solid rgba(255,255,255,0.6); }
+  .tb { width: 62px; height: 62px; border-radius: 50%; background: rgba(0,0,0,0.32); border: 2px solid rgba(255,255,255,0.32);
+    color: #fff; font: 700 15px system-ui, sans-serif; display: grid; place-items: center; padding: 0; text-shadow: 0 1px 2px #000; }
+  .tb.on { background: rgba(255,255,255,0.35); }
+  .tb svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  #t-right { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(92px, calc(env(safe-area-inset-bottom) + 80px));
+    display: grid; grid-template-columns: 62px 62px; grid-template-areas: "place break" "down jump"; gap: 14px; }
+  #t-place { grid-area: place; } #t-break { grid-area: break; } #t-jump { grid-area: jump; } #t-down { grid-area: down; }
+  #t-top { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: 10px; }
+  #t-top .tb { width: 48px; height: 48px; border-radius: 12px; }
+  body.touch #hotbar { pointer-events: auto; }
+  body.touch .desk-only, body:not(.touch) .touch-only { display: none !important; }
+  @media (max-height: 520px) and (min-width: 600px) {
+    .inv-card { max-width: 860px; }
+    .inv-cols { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 18px; align-items: start; }
+    .inv-left h2:first-child, .inv-right h2:first-child { margin-top: 0; }
+    #palette, #recipes { max-height: calc(100vh - 140px); }
+    #inv-hint { display: none; }
+  }
+  .inv-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  @media (max-width: 600px), (max-height: 520px) {
     .slot { width: 34px; height: 34px; } .slot img { width: 26px; height: 27px; }
-    .grid { grid-template-columns: repeat(9, 34px); } h1 { font-size: 18px; }
+    .slot .count { font-size: 11px; right: 2px; bottom: 0; } .slot .key { display: none; }
+    .grid { grid-template-columns: repeat(9, 34px); } h1 { font-size: 16px; }
+    .card { padding: 14px 16px; } h2 { margin-top: 8px; font-size: 10px; }
+    #palette { max-height: 120px; } #recipes { max-height: 150px; }
+    .recipe { font-size: 12px; } .recipe img { width: 22px; height: 23px; }
+    #blockname { bottom: 78px; }
+    .tb { width: 54px; height: 54px; } #t-right { grid-template-columns: 54px 54px; gap: 10px; }
+    #stick { width: 116px; height: 116px; } #knob { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
   }
 </style>
 </head>
@@ -102,6 +140,21 @@
   <div id="hotbar"></div>
 </div>
 
+<div id="touch" class="hidden">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="t-top">
+    <button class="tb" id="t-fly" title="Fly">FLY</button>
+    <button class="tb" id="t-inv" title="Inventory"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button>
+    <button class="tb" id="t-pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  </div>
+  <div id="t-right">
+    <button class="tb" id="t-place" title="Place block"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M12 9v6M9 12h6"/></svg></button>
+    <button class="tb" id="t-break" title="Break block (hold)"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M4 20l9-9M11 6c3-2 6-2 9 1-1-3-1-6-4-7"/></svg></button>
+    <button class="tb" id="t-down" title="Fly down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="tb" id="t-jump" title="Jump"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  </div>
+</div>
+
 <div id="menu" class="overlay">
   <div class="card">
     <h1 id="world-title">BLOCKHAVEN</h1>
@@ -112,11 +165,21 @@
       <button id="quit" class="secondary">Save &amp; quit to launcher</button>
     </div>
     <label class="setting">Render distance <input id="rd" type="range" min="3" max="12"><b id="rdv"></b></label>
-    <label class="setting">Mouse sensitivity <input id="sens" type="range" min="0.2" max="3" step="0.1"><b id="sensv"></b></label>
+    <label class="setting">Look sensitivity <input id="sens" type="range" min="0.2" max="3" step="0.1"><b id="sensv"></b></label>
     <label class="setting">Field of view <input id="fov" type="range" min="55" max="105" step="1"><b id="fovv"></b></label>
     <details>
       <summary>Controls</summary>
-      <div class="keys">
+      <div class="keys touch-only">
+        <kbd>Left stick</kbd><span>Move (push to the edge to sprint)</span>
+        <kbd>Drag screen</kbd><span>Look around</span>
+        <kbd>↑ / ↓</kbd><span>Jump / swim up · fly down</span>
+        <kbd>Pickaxe</kbd><span>Break block (hold in Survival)</span>
+        <kbd>+ block</kbd><span>Place block</span>
+        <kbd>Hotbar</kbd><span>Tap a slot to choose a block</span>
+        <kbd>Bag</kbd><span>Inventory &amp; crafting</span>
+        <kbd>FLY</kbd><span>Toggle flying (Creative)</span>
+      </div>
+      <div class="keys desk-only">
         <kbd>W A S D</kbd><span>Move</span>
         <kbd>Space</kbd><span>Jump / swim / fly up</span>
         <kbd>Shift</kbd><span>Sprint (fly down while flying)</span>
@@ -137,6 +200,7 @@
 <div id="inv" class="overlay hidden">
   <div class="card inv-card">
     <h1 id="inv-title" style="font-size:16px">Inventory</h1>
+    <div class="inv-cols"><div class="inv-left">
     <div id="creative-panel">
       <h2>All blocks</h2>
       <div class="grid" id="palette"></div>
@@ -145,11 +209,17 @@
       <h2>Crafting</h2>
       <div id="recipes"></div>
     </div>
+    </div><div class="inv-right">
     <h2>Backpack</h2>
     <div class="grid" id="inv-main"></div>
     <h2>Hotbar</h2>
     <div class="grid" id="inv-hot"></div>
     <p class="hint" id="inv-hint"></p>
+    <div class="inv-actions">
+      <button id="inv-one" class="secondary touch-only">Move: whole stack</button>
+      <button id="inv-done">Done</button>
+    </div>
+    </div></div>
   </div>
 </div>
 <div id="cursor-item" class="hidden"></div>
@@ -179,6 +249,9 @@ const world = worldId && Store.getWorld(worldId);
 if (!world) { location.replace('index.html'); throw new Error('no world selected'); }
 const saved = Store.loadWorldData(world.id) || {};
 const settings = Store.getSettings();
+// Phones and tablets: no pointer lock or keyboard, so the game shows on-screen touch controls instead.
+const IS_TOUCH = new URLSearchParams(location.search).has('touch') || matchMedia('(hover: none) and (pointer: coarse)').matches;
+document.body.classList.toggle('touch', IS_TOUCH);
 
 const CS = 16;          // chunk size (x/z)
 const CH = 64;          // chunk height
@@ -564,7 +637,7 @@ try {
     '<button onclick="location.href=\'index.html\'">Back to launcher</button></div></div>';
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_TOUCH ? 1 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.domElement.id = 'view';
 document.body.prepend(renderer.domElement);
@@ -738,7 +811,7 @@ const cursorEl = document.getElementById('cursor-item');
 function makeSlot(onClick) {
   const el = document.createElement('div'); el.className = 'slot';
   el.innerHTML = '<img alt="" hidden><span class="count"></span>';
-  if (onClick) el.addEventListener('mousedown', e => { e.preventDefault(); onClick(e); });
+  if (onClick) el.addEventListener('pointerdown', e => { e.preventDefault(); moveCursor(e); onClick(e); });
   return el;
 }
 function fillSlot(el, s, showCount) {
@@ -753,7 +826,7 @@ for (let i = 0; i < 9; i++) {
   hotbarEl.append(el); hudSlots.push(el);
 }
 for (let i = 0; i < INV_SIZE; i++) {
-  const el = makeSlot(e => clickSlot(i, e.button, e.shiftKey));
+  const el = makeSlot(e => clickSlot(i, invOneMode ? 2 : e.button, e.shiftKey));
   (i < 9 ? invHotEl : invMainEl).append(el); invSlots[i] = el;
 }
 for (const id of PALETTE) { const el = makeSlot(e => clickPalette(id, e.shiftKey)); fillSlot(el, { id, count: 1 }, false); paletteEl.append(el); }
@@ -788,7 +861,14 @@ function select(i) {
   selected = (i + 9) % 9; invChanged();
   const s = inv[selected]; showName(s ? BLOCKS[s.id].name : 'Empty hand');
 }
-document.addEventListener('mousemove', e => { cursorEl.style.left = e.clientX + 'px'; cursorEl.style.top = e.clientY + 'px'; });
+function moveCursor(e) { cursorEl.style.left = e.clientX + 'px'; cursorEl.style.top = e.clientY + 'px'; }
+document.addEventListener('pointermove', moveCursor);
+let invOneMode = false;
+document.getElementById('inv-one').onclick = () => {
+  invOneMode = !invOneMode;
+  document.getElementById('inv-one').textContent = invOneMode ? 'Move: one at a time' : 'Move: whole stack';
+};
+document.getElementById('inv-done').onclick = () => closeInventory(false);
 
 // ---------------------------------------------------------------- player & survival stats
 const player = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, onGround: false, flying: false };
@@ -859,7 +939,8 @@ let playing = false, showDebug = false;
 function physics(dt) {
   const p = player.pos, v = player.vel;
   const inWater = getBlock(Math.floor(p.x), Math.floor(p.y + 0.4), Math.floor(p.z)) === WATER;
-  const sprint = keys.ShiftLeft || keys.ShiftRight;
+  const sprint = keys.ShiftLeft || keys.ShiftRight;   // also "fly down" while flying
+  const fast = sprint || touchSprint;
   if (player.flying && !creative()) player.flying = false;
   let fx = 0, fz = 0;
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
@@ -867,8 +948,9 @@ function physics(dt) {
   if (keys.KeyS) { fx += sy; fz += cy; }
   if (keys.KeyA) { fx -= cy; fz += sy; }
   if (keys.KeyD) { fx += cy; fz -= sy; }
-  const len = Math.hypot(fx, fz); if (len > 0) { fx /= len; fz /= len; }
-  let speed = player.flying ? (sprint ? 9 : 11) : sprint ? 5.8 : 4.3;
+  if (joy.id !== null) { const f = -joy.y, st = joy.x; fx += -sy * f + cy * st; fz += -cy * f - sy * st; }
+  const len = Math.hypot(fx, fz); if (len > 1) { fx /= len; fz /= len; }
+  let speed = player.flying ? (fast && !touchSprint ? 9 : 11) : fast ? 5.8 : 4.3;
   if (player.flying && (keys.ControlLeft || keys.ControlRight)) speed = 22;
   if (inWater && !player.flying) speed *= 0.55;
   const accel = (player.onGround || player.flying || inWater) ? 12 : 3;
@@ -936,9 +1018,29 @@ function raycast(o, d, maxDist) {
 let uiState = 'menu';
 const menuEl = document.getElementById('menu'), invEl = document.getElementById('inv'), deathEl = document.getElementById('death');
 function lock() {
+  if (IS_TOUCH) { startTouchPlay(); return; }
   try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => { if (!playing) showPause(); }); } catch (e) { showPause(); }
 }
+function startTouchPlay() {
+  playing = true; uiState = null;
+  menuEl.classList.add('hidden'); touchEl.classList.remove('hidden');
+  document.getElementById('play').textContent = 'Resume';
+  const de = document.documentElement;
+  if (de.requestFullscreen && !document.fullscreenElement) { try { de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {} }
+}
+function stopTouchPlay() {
+  if (!IS_TOUCH) return;
+  if (playing) saveGame();
+  playing = false; resetInputs(); touchEl.classList.add('hidden');
+}
+function resetInputs() {
+  for (const k in keys) keys[k] = false;
+  mouseDown[0] = mouseDown[2] = false; breaking = null;
+  joy.id = null; joy.x = joy.y = 0; touchSprint = false; knobEl.style.transform = ''; lookId = null;
+  document.querySelectorAll('.tb.on').forEach(b => b.classList.remove('on'));
+}
 function showPause() {
+  stopTouchPlay();
   uiState = 'menu';
   menuEl.classList.remove('hidden'); invEl.classList.add('hidden'); deathEl.classList.add('hidden');
   document.getElementById('menu-sub').textContent = `${creative() ? 'Creative' : 'Survival'} mode · Seed ${SEED}`;
@@ -949,10 +1051,14 @@ function openInventory() {
   document.getElementById('inv-title').textContent = creative() ? 'Creative inventory' : 'Inventory';
   document.getElementById('creative-panel').classList.toggle('hidden', !creative());
   document.getElementById('craft-panel').classList.toggle('hidden', creative());
-  document.getElementById('inv-hint').textContent = creative()
+  document.getElementById('inv-hint').textContent = IS_TOUCH
+    ? (creative() ? 'Tap a block, then tap a slot to drop the stack. Tap the block list while holding something to throw it away.'
+                  : 'Tap a stack to pick it up, then tap a slot to drop it. Switch to "one at a time" to split stacks.')
+    : creative()
     ? 'Click a block to pick up a stack, then click a slot to drop it. Shift-click a block to put it in the hotbar. Click the block list while holding something to throw it away.'
     : 'Click to pick up or drop a stack, right-click to split or place one item, shift-click to move between backpack and hotbar.';
   invEl.classList.remove('hidden');
+  stopTouchPlay();
   invChanged();
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -968,6 +1074,7 @@ function die(cause) {
   uiState = 'dead';
   document.getElementById('death-cause').textContent = `You ${cause || 'perished'}.`;
   deathEl.classList.remove('hidden'); invEl.classList.add('hidden'); menuEl.classList.add('hidden');
+  stopTouchPlay();
   if (document.pointerLockElement) document.exitPointerLock();
 }
 document.getElementById('respawn').onclick = () => {
@@ -1017,7 +1124,7 @@ document.addEventListener('mousemove', e => {
 });
 const mouseDown = {}; let actionCooldown = 0;
 document.addEventListener('mousedown', e => {
-  if (!playing) return;
+  if (!playing || IS_TOUCH) return;
   mouseDown[e.button] = true;
   if (e.button === 1) { e.preventDefault(); pickBlock(); }
   else if (e.button === 2 || creative()) { doAction(e.button); actionCooldown = 0.28; }
@@ -1041,6 +1148,71 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Control')) e.preventDefault();
 });
 document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// ---- touch controls (phones & tablets)
+const touchEl = document.getElementById('touch'), stickEl = document.getElementById('stick'), knobEl = document.getElementById('knob');
+const joy = { id: null, x: 0, y: 0 };
+let touchSprint = false, lookId = null, lookX = 0, lookY = 0;
+function stickUpdate(e) {
+  const r = stickEl.getBoundingClientRect(), R = r.width / 2, max = R * 0.8;
+  let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+  const d = Math.hypot(dx, dy);
+  touchSprint = d > R * 1.1;           // drag past the rim to sprint
+  if (d > max) { dx *= max / d; dy *= max / d; }
+  joy.x = dx / max; joy.y = dy / max;
+  knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+stickEl.addEventListener('pointerdown', e => { e.preventDefault(); joy.id = e.pointerId; stickEl.setPointerCapture(e.pointerId); stickUpdate(e); });
+stickEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) stickUpdate(e); });
+function stickEnd(e) { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; touchSprint = false; knobEl.style.transform = ''; }
+stickEl.addEventListener('pointerup', stickEnd);
+stickEl.addEventListener('pointercancel', stickEnd);
+
+const view = renderer.domElement;
+view.addEventListener('pointerdown', e => {
+  if (!IS_TOUCH || !playing || lookId !== null) return;
+  e.preventDefault();
+  lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+  view.setPointerCapture(e.pointerId);
+});
+view.addEventListener('pointermove', e => {
+  if (e.pointerId !== lookId || !playing) return;
+  const s = 0.0055 * settings.sens;
+  player.yaw -= (e.clientX - lookX) * s;
+  player.pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, player.pitch - (e.clientY - lookY) * s));
+  lookX = e.clientX; lookY = e.clientY;
+});
+function lookEnd(e) { if (e.pointerId === lookId) lookId = null; }
+view.addEventListener('pointerup', lookEnd);
+view.addEventListener('pointercancel', lookEnd);
+
+function touchButton(id, down, up) {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (!playing) return; b.setPointerCapture(e.pointerId); b.classList.add('on'); down(); });
+  const end = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); if (up) up(); };
+  b.addEventListener('pointerup', end);
+  b.addEventListener('pointercancel', end);
+}
+touchButton('t-jump', () => { keys.Space = true; }, () => { keys.Space = false; });
+touchButton('t-down', () => { keys.ShiftLeft = true; }, () => { keys.ShiftLeft = false; });
+touchButton('t-break', () => { mouseDown[0] = true; if (creative()) { doAction(0); actionCooldown = 0.28; } },
+                       () => { mouseDown[0] = false; breaking = null; });
+touchButton('t-place', () => { mouseDown[2] = true; doAction(2); actionCooldown = 0.3; }, () => { mouseDown[2] = false; });
+touchButton('t-inv', () => openInventory());
+touchButton('t-pause', () => showPause());
+touchButton('t-fly', () => { if (creative()) { player.flying = !player.flying; player.vel.y = 0; } });
+hudSlots.forEach((el, i) => el.addEventListener('pointerdown', e => { if (!IS_TOUCH || !playing) return; e.preventDefault(); select(i); }));
+function updateTouchButtons() {
+  if (!IS_TOUCH) return;
+  document.getElementById('t-fly').classList.toggle('hidden', !creative());
+  document.getElementById('t-fly').style.background = player.flying ? 'rgba(127,212,122,0.55)' : '';
+  document.getElementById('t-down').style.visibility = player.flying ? 'visible' : 'hidden';
+}
+
+// Leaving the tab or app (e.g. switching apps on a phone) pauses and saves.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (playing && IS_TOUCH) showPause(); saveGame(); }
+});
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1209,6 +1381,7 @@ function frame(now) {
   const eyeBlock = getBlock(Math.floor(camera.position.x), Math.floor(camera.position.y), Math.floor(camera.position.z));
   waterEl.style.display = eyeBlock === WATER ? 'block' : 'none';
   if (nameTimer > 0) { nameTimer -= dt; if (nameTimer <= 0) nameEl.style.opacity = 0; }
+  updateTouchButtons();
 
   const p = player.pos;
   if (showDebug) {

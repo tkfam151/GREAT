@@ -15,7 +15,7 @@ It runs as a desktop app on **macOS** and **Windows**, with a launcher for manag
 
 ## Play in your browser
 
-**https://tkfam151.github.io/GREAT/**: no install needed. Works in current Chrome, Edge, Firefox and Safari on a computer with a keyboard and mouse.
+**https://tkfam151.github.io/GREAT/**: no install needed. Works in current Chrome, Edge, Firefox and Safari, on computers (keyboard and mouse) and on phones and tablets (on-screen touch controls: joystick, drag to look, buttons for jump, break, place, inventory and fly). Turn your phone sideways for the best view.
 Worlds are saved in that browser only.
 
 ## Download

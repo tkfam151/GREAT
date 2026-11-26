@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blockhaven Launcher</title>
 <link rel="icon" href="icon.png">
 <style>
@@ -81,9 +81,19 @@
   .dialog .box { background: #161c27; border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 100%; max-width: 520px; }
   .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
   .hidden { display: none !important; }
+  @media (max-height: 520px) and (min-width: 761px) {
+    .shell { padding: 12px; gap: 12px; grid-template-columns: minmax(240px, 280px) 1fr; }
+    .side { padding: 14px; gap: 10px; } .main { padding: 16px; }
+    .brand img { width: 40px; height: 40px; } .brand h1 { font-size: 14px; }
+    nav { flex-direction: row; flex-wrap: wrap; } nav button { padding: 6px 10px; font-size: 13px; }
+    .play-big { padding: 12px; } .download-app { padding: 6px; }
+  }
   @media (max-width: 760px) {
+    .spacer { display: none; }
+    nav { flex-direction: row; flex-wrap: wrap; }
+    .side { gap: 14px; }
     html, body { overflow: auto; }
-    .shell { grid-template-columns: 1fr; padding: 16px; height: auto; min-height: 100%; }
+    .shell { grid-template-columns: 1fr; padding: 16px; height: auto; min-height: 100%; align-content: start; }
     .modes { grid-template-columns: 1fr; }
     .setting { grid-template-columns: 1fr; }
   }
@@ -125,7 +135,7 @@
     <section id="tab-settings" class="hidden">
       <h2>SETTINGS</h2>
       <label class="setting">Render distance <input id="s-rd" type="range" min="3" max="12"><b id="s-rdv"></b></label>
-      <label class="setting">Mouse sensitivity <input id="s-sens" type="range" min="0.2" max="3" step="0.1"><b id="s-sensv"></b></label>
+      <label class="setting">Look sensitivity <input id="s-sens" type="range" min="0.2" max="3" step="0.1"><b id="s-sensv"></b></label>
       <label class="setting">Field of view <input id="s-fov" type="range" min="55" max="105"><b id="s-fovv"></b></label>
       <div id="desktop-settings" class="hidden">
         <h3>Window</h3>
@@ -136,6 +146,18 @@
 
     <section id="tab-help" class="hidden">
       <h2>HOW TO PLAY</h2>
+      <h3>On a phone or tablet</h3>
+      <div class="keys">
+        <kbd>Left stick</kbd><span>Move (push past the edge to sprint)</span>
+        <kbd>Drag screen</kbd><span>Look around</span>
+        <kbd>↑ / ↓ buttons</kbd><span>Jump or swim up · fly down</span>
+        <kbd>Pickaxe</kbd><span>Break a block (hold it in Survival)</span>
+        <kbd>+ block</kbd><span>Place the block in your hand</span>
+        <kbd>Hotbar</kbd><span>Tap a slot to choose a block</span>
+        <kbd>Bag · FLY · ❚❚</kbd><span>Inventory, fly (Creative), pause</span>
+      </div>
+      <p>Turn your phone sideways for the best view.</p>
+      <h3>With a keyboard and mouse</h3>
       <div class="keys">
         <kbd>W A S D</kbd><span>Move</span>
         <kbd>Mouse</kbd><span>Look around</span>
