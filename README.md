@@ -13,6 +13,11 @@ It runs as a desktop app on **macOS** and **Windows**, with a launcher for manag
 - **Crafting**: planks, smooth stone, stone bricks, glass, bricks and turf.
 - Day/night cycle, clouds, water, ambient occlusion, and per-world autosave.
 
+## Play in your browser
+
+**https://tkfam151.github.io/GREAT/**: no install needed. Works in current Chrome, Edge, Firefox and Safari on a computer with a keyboard and mouse.
+Worlds are saved in that browser only.
+
 ## Download
 
 Installers are built automatically by GitHub Actions on every push:
@@ -74,7 +79,7 @@ npm run dist:mac     # build the DMG (on macOS)
 npm run dist:win     # build the Windows installer (on Windows)
 ```
 
-To play in a browser instead, serve the `app/` folder with any static web server and open `index.html`.
+The web version is published automatically by `.github/workflows/deploy-web.yml` whenever `app/` changes. To try it locally, serve the `app/` folder with any static web server (e.g. `python3 -m http.server` inside `app/`) and open `index.html`.
 
 ## Project layout
 

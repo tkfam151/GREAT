@@ -36,6 +36,9 @@
   nav button.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
   .spacer { flex: 1; }
   .play-big { font-family: "Pixel", monospace; font-size: 16px; padding: 18px; letter-spacing: 1px; }
+  .download-app { text-align: center; font-size: 13px; color: var(--muted); text-decoration: none; padding: 8px;
+    border: 1px dashed var(--border); border-radius: 7px; }
+  .download-app:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
   .selected-world { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
   .main { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 26px; overflow-y: auto; backdrop-filter: blur(6px); }
   h2 { font-family: "Pixel", monospace; font-size: 14px; margin: 0 0 18px; letter-spacing: 1px; }
@@ -103,6 +106,9 @@
     <div class="selected-world" id="selected-label"></div>
     <button class="play-big" id="play" disabled>PLAY</button>
     <button class="secondary hidden" id="quit-app">Quit</button>
+    <a class="download-app hidden" id="download-app" href="https://github.com/tkfam151/GREAT/releases/latest" target="_blank" rel="noopener">
+      Get the desktop app for Mac &amp; Windows ↗
+    </a>
   </aside>
 
   <main class="main">
@@ -330,7 +336,10 @@ if (desktopApi) {
   $('fullscreen').onclick = () => desktopApi.toggleFullscreen();
   $('quit-app').onclick = () => desktopApi.quit();
   desktopApi.getInfo().then(i => { $('version').textContent = `Version ${i.version} · ${i.platform === 'darwin' ? 'macOS' : i.platform === 'win32' ? 'Windows' : i.platform}`; });
-} else $('version').textContent = 'Browser edition';
+} else {
+  $('version').textContent = 'Web edition · saves stay in this browser';
+  $('download-app').classList.remove('hidden');
+}
 
 renderWorlds();
 </script>
